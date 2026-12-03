@@ -27,7 +27,8 @@ const F=[...cells.values()].filter(x=>x.f),
 wk=n=>!Array.isArray(n)?[]:n[0]=='r'?[[n[1],n[2],n[1],n[2]]]:n[0]=='g'?[n[1]]:n.flatMap(wk),
 dep=f=>{let g=wk(f.ast);return F.filter(y=>g.some(q=>y.c>=q[0]&&y.c<=q[2]&&y.r>=q[1]&&y.r<=q[3]))},
 circ=new Set();
-for(const f of F){let s=new Set([f]),q=dep(f),x;while(x=q.pop()){if(x===f){circ.add(f);break}if(!s.has(x)){s.add(x);q.push(...dep(x))}}}
+for(const f of F)f.d=dep(f);
+for(const f of F){let s=new Set([f]),q=[...f.d],x;while(x=q.pop()){if(x===f){circ.add(f);break}if(!s.has(x)){s.add(x);q.push(...x.d)}}}
 const CV=(c,r)=>{let x=cells.get(r*32+c);if(!x)return null;if(!x.f)return x.v;if(circ.has(x))return{e:'#CIRC!'};if(x.v===undefined){try{x.v=ev(x.ast)}catch(e){x.v=e.e?e:{e:'#VALUE!'}}if(x.v==null)x.v=0}return x.v},
 Rc=n=>n[0]=='g'?n[1]:n[0]=='r'?[n[1],n[2],n[1],n[2]]:null,
 cls=q=>{let o=[];for(let r=q[1];r<=q[3];r++)for(let c=q[0];c<=q[2];c++)o.push(CV(c,r));return o},
@@ -53,7 +54,7 @@ MATCH:a=>{A2(a,2,3);let v=ev(a[0]);isE(v)&&Y(v);if(v===null)X('#N/A');let q=Rc(a
 CONCAT:a=>{let s='';for(let x of a){let q=Rc(x);for(let v of q?cls(q):[ev(x)])s+=T(v)}return s},
 LEFT:a=>side(a,1),RIGHT:a=>side(a,0),
 LEN:a=>{A2(a,1,1);return T(ev(a[0])).length},
-DATE:a=>{A2(a,3,3);let p=[];for(let x of a)p.push(J(x));if(p[0]<1900||p[0]>9999)X('#NUM!');let s=(Date.UTC(p[0],p[1]-1,p[2])+2209161600000)/864e5;if(s<61||s>2958465)X('#NUM!');return s},
+DATE:a=>{A2(a,3,3);let p=[];for(let x of a)p.push(J(x));if(p[0]<1900||p[0]>9999)X('#NUM!');let s=(Date.UTC(p[0],p[1]-1,p[2])+2209161600000)/864e5;if(!(s>=61&&s<=2958465))X('#NUM!');return s},
 YEAR:a=>part(a,0),MONTH:a=>part(a,1),DAY:a=>part(a,2)};
 function ev(n){
 let k=n[0];
